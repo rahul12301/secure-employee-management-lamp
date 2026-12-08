@@ -18,8 +18,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     if (empty($msg)) {
-        if (empty($username) || empty($password)) {
-            $msg = "Error: Username and password cannot be empty.";
+        if (!preg_match('/^[a-zA-Z0-9_]{3,20}$/', $username)) {
+            $msg = "Error: Username must be 3-20 characters and contain only letters, numbers, or underscores.";
+        } elseif (strlen($password) < 6) {
+            $msg = "Error: Password must be at least 6 characters long.";
         } else {
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $conn->prepare("INSERT INTO users (username, password, role) VALUES (?, ?, ?)");
@@ -46,10 +48,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <h2>Create Account</h2>
     <p style="color:#1e3c72; font-weight:bold;"><?php echo htmlspecialchars($msg); ?></p>
     <form method="POST">
-        <label>Username</label>
-        <input type="text" name="username" required>
-        <label>Password</label>
-        <input type="password" name="password" required>
+        <label>Username (Letters, numbers, underscores only)</label>
+        <input type="text" name="username" pattern="[a-zA-Z0-9_]{3,20}" title="3-20 characters: letters, numbers, or underscores only" required>
+        <label>Password (Minimum 6 characters)</label>
+        <input type="password" name="password" minlength="6" required>
         <label>Admin Invite Code (Leave blank for Normal User)</label>
         <input type="password" name="invite_code" placeholder="Optional - Admins only">
         <button type="submit" style="width:100%;">Register</button>

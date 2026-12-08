@@ -16,24 +16,30 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["add_emp"]) && $current
     $emp_role = trim($_POST["emp_role"]);
     $salary   = trim($_POST["salary"]);
 
-    if (!empty($emp_name) && !empty($emp_role) && is_numeric($salary)) {
+    if (!preg_match('/^[a-zA-Z\s.\-]{2,50}$/', $emp_name)) {
+        $msg = "Validation Error: Employee Name must be 2-50 characters (letters, spaces, dots, or hyphens only).";
+    } elseif (!preg_match('/^[a-zA-Z\s.\-]{2,50}$/', $emp_role)) {
+        $msg = "Validation Error: Job Role must be 2-50 characters (letters, spaces, dots, or hyphens only).";
+    } elseif (!is_numeric($salary) || floatval($salary) <= 0) {
+        $msg = "Validation Error: Salary must be a positive number greater than 0.";
+    } else {
         $stmt = $conn->prepare("INSERT INTO employees (emp_name, emp_role, salary) VALUES (?, ?, ?)");
         $stmt->bind_param("sss", $emp_name, $emp_role, $salary);
         $stmt->execute();
         log_activity($conn, $current_user, "Added employee: $emp_name");
         $msg = "Employee added successfully.";
-    } else {
-        $msg = "Validation Error: Fill all fields and enter numbers only for salary.";
     }
 }
 
 // ADMIN ONLY: Delete employee
 if (isset($_GET["delete"]) && $current_role === "admin") {
     $del_id = intval($_GET["delete"]);
-    $stmt = $conn->prepare("DELETE FROM employees WHERE id = ?");
-    $stmt->bind_param("i", $del_id);
-    $stmt->execute();
-    log_activity($conn, $current_user, "Deleted employee ID: $del_id");
+    if ($del_id > 0) {
+        $stmt = $conn->prepare("DELETE FROM employees WHERE id = ?");
+        $stmt->bind_param("i", $del_id);
+        $stmt->execute();
+        log_activity($conn, $current_user, "Deleted employee ID: $del_id");
+    }
     header("Location: dashboard.php");
     exit();
 }
@@ -74,9 +80,9 @@ if (!empty($search)) {
     <?php if ($current_role === "admin"): ?>
         <h3>Add New Employee</h3>
         <form method="POST" class="inline-form">
-            <input type="text" name="emp_name" placeholder="Employee Name" required>
-            <input type="text" name="emp_role" placeholder="Job Role" required>
-            <input type="text" name="salary" placeholder="Salary (Numbers only)" required>
+            <input type="text" name="emp_name" placeholder="Employee Name" pattern="[a-zA-Z\s.\-]{2,50}" title="Letters, spaces, dots, or hyphens only" required>
+            <input type="text" name="emp_role" placeholder="Job Role" pattern="[a-zA-Z\s.\-]{2,50}" title="Letters, spaces, dots, or hyphens only" required>
+            <input type="number" name="salary" placeholder="Salary (Numbers only)" min="1" step="0.01" required>
             <button type="submit" name="add_emp">Add Employee</button>
         </form>
     <?php endif; ?>
