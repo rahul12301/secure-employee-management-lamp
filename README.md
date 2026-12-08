@@ -2,7 +2,7 @@
 
 A role-based Employee Management web application built on **Kali Linux** using **Apache, MariaDB (SQL), and PHP** with security hardening, audit logging, and cloud deployment.
 
-- **Live Demo:** https://rahul-emp-system.infinityfreeapp.com
+- **Live Demo:** https://rb-emp.infinityfreeapp.com
 - **Demo Admin Login:** `demo_admin` / `Demo@1234` *(Invite Code: `ADMIN2026`)*
 
 ## Security & Access Control Features
